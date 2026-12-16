@@ -112,7 +112,8 @@ async function verifyAssetPreview(scope, pack, asset) {
   await scope.scrollIntoViewIfNeeded(); await settle();
   const previewUrl = asset.previewUrl || (pack.assets.length === 1 ? pack.previewUrl : null);
   if (previewUrl && mayPreview(pack)) await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
-  else if (previewUrl && pack.id === 'distortion-waves' && asset.id === 'original-demo') {
+  else if (previewUrl && ((pack.id === 'distortion-waves' && asset.id === 'original-demo') ||
+    (pack.id === 'particle-sphere' && asset.id === 'sphere'))) {
     await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
     const visual = await scope.boundingBox();
     const detail = await assetPage().boundingBox();
