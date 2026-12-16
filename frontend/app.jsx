@@ -173,7 +173,8 @@ function CollectionPage({ pack, navigate, notify, query, setQuery, searchRef }) 
   </section>;
 }
 function isFeaturedDemo(pack, asset) {
-  return pack?.id === 'distortion-waves' && asset?.id === 'original-demo';
+  return (pack?.id === 'distortion-waves' && asset?.id === 'original-demo')
+    || (pack?.id === 'particle-sphere' && asset?.id === 'sphere');
 }
 function AssetPage({ pack, asset, navigate, notify, detailsActions }) {
   const file = fileFor(pack, asset), index = pack.assets.findIndex(item => item.id === asset.id);
