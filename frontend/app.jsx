@@ -172,15 +172,20 @@ function CollectionPage({ pack, navigate, notify, query, setQuery, searchRef }) 
     </Tabs.Root>
   </section>;
 }
-function AssetPage({ pack, asset, navigate, notify }) {
+function isFeaturedDemo(pack, asset) {
+  return pack?.id === 'distortion-waves' && asset?.id === 'original-demo';
+}
+function AssetPage({ pack, asset, navigate, notify, detailsActions }) {
   const file = fileFor(pack, asset), index = pack.assets.findIndex(item => item.id === asset.id);
-  return <section className="asset-page" data-pack={packKey(pack)} data-asset={asset.id}>
+  const featured = isFeaturedDemo(pack, asset);
+  return <section className={'asset-page' + (featured ? ' asset-page-featured' : '')} data-pack={packKey(pack)} data-asset={asset.id}>
     <div className="asset-detail-grid">
-      <div className="asset-visual-column"><div className="asset-detail-preview"><LivePreview src={previewFor(pack, asset)} title={pack.title + ' / ' + asset.title} scripts={pack.scripts} autoplay={pack.autoplay === true} manual={pack.id === 'distortion-waves' && asset.id === 'original-demo'} /></div>
-        <nav className="asset-pagination" aria-label="Другие ассеты">{index > 0 ? <PageLink href={packHref(pack, pack.assets[index - 1])} navigate={navigate}><ArrowLeftIcon aria-hidden="true" />{pack.assets[index - 1].title}</PageLink> : <span />}
+      <div className="asset-visual-column"><div className="asset-detail-preview"><LivePreview src={previewFor(pack, asset)} title={pack.title + ' / ' + asset.title} scripts={pack.scripts} autoplay={pack.autoplay === true || (featured && Boolean(pack.review))} /></div>
+        {(!featured || pack.assets.length > 1) && <nav className="asset-pagination" aria-label="Другие ассеты">{index > 0 ? <PageLink href={packHref(pack, pack.assets[index - 1])} navigate={navigate}><ArrowLeftIcon aria-hidden="true" />{pack.assets[index - 1].title}</PageLink> : <span />}
           <span>{index + 1} / {pack.assets.length}</span>{index < pack.assets.length - 1 ? <PageLink href={packHref(pack, pack.assets[index + 1])} navigate={navigate}>{pack.assets[index + 1].title}<ArrowRightIcon aria-hidden="true" /></PageLink> : <span />}
-        </nav>
+        </nav>}
       </div>
+      {featured && detailsActions && <div className="asset-details-actions">{detailsActions}</div>}
       <Tabs.Root className="asset-reference" defaultValue="source"><Tabs.List className="page-tabs" aria-label="Данные ассета"><Tabs.Trigger value="source">Исходник</Tabs.Trigger><Tabs.Trigger value="usage">Инструкция</Tabs.Trigger></Tabs.List>
         <Tabs.Content value="usage" className="asset-usage"><pre className="usage-text">{asset.usage}</pre><PackGuide pack={pack} />
           <a className="collection-archive-link text-link" href={pack.downloadUrl} download={pack.id + '-' + pack.version + '.zip'}>Скачать коллекцию <ArrowDownIcon /></a>
@@ -284,6 +289,12 @@ function App() {
   const savedCount = latest.filter(pack => favorites.has(pack.id)).length;
   const hasPacks = latest.length > 0;
   const count = isListing ? filtered.length : null;
+  const featuredDemo = isFeaturedDemo(selected, selectedAsset);
+  const materialActions = selected && !missing && <>
+    <FavoriteButton className="header-bookmark" pack={selected} saved={favorites.has(selected.id)} onFavorite={toggleFavorite} />
+    {selectedAsset && fileFor(selected, selectedAsset) ? <Button asChild highContrast size="2"><a href={fileFor(selected, selectedAsset).url} download={selectedAsset.path.split('/').at(-1)}><DownloadIcon />Скачать ассет</a></Button>
+      : <Button asChild highContrast size="2"><a href={selected.downloadUrl} download={selected.id + '-' + selected.version + '.zip'}><DownloadIcon />Скачать коллекцию</a></Button>}
+  </>;
   return <Theme appearance={appearance} accentColor="gray" grayColor="gray" radius="medium" scaling="100%" panelBackground="solid" hasBackground={false} className="library-theme" data-appearance={appearance}>
     <a className="skip-link" href="#catalog" onClick={event => { event.preventDefault(); mainRef.current?.focus(); mainRef.current?.scrollIntoView(); }}>К каталогу</a>
     <div className="library-frame"><aside className="workspace-sidebar" aria-label="Навигация библиотеки">
@@ -294,16 +305,12 @@ function App() {
     </aside>
     <main className="library-shell" id="catalog" ref={mainRef} tabIndex={-1}>
       <header className="workspace-heading"><div className="workspace-title"><Breadcrumbs items={crumbs} navigate={navigate} /><div className="page-title-line"><h1 ref={titleRef} tabIndex={-1} className={'page-title' + (route.kind === 'collection' ? ' collection-title' : route.kind === 'asset' ? ' asset-title' : '')}>{pageTitle}</h1>{load === 'ready' && hasPacks && count !== null && <span className="heading-count" aria-live="polite">{count}</span>}</div></div>
-      <div className="heading-actions">{selected && !missing && <>
-        <FavoriteButton className="header-bookmark" pack={selected} saved={favorites.has(selected.id)} onFavorite={toggleFavorite} />
-        {selectedAsset && fileFor(selected, selectedAsset) ? <Button asChild highContrast size="2"><a href={fileFor(selected, selectedAsset).url} download={selectedAsset.path.split('/').at(-1)}><DownloadIcon />Скачать ассет</a></Button>
-          : <Button asChild highContrast size="2"><a href={selected.downloadUrl} download={selected.id + '-' + selected.version + '.zip'}><DownloadIcon />Скачать коллекцию</a></Button>}
-      </>}</div></header>
+      {!featuredDemo && <div className="heading-actions">{materialActions}</div>}</header>
       {load === 'loading' ? <div className="library-empty"><p className="muted-copy" role="status">Загружаем библиотеку</p></div>
         : load === 'error' ? <div className="library-empty"><div className="empty-copy"><h2>Каталог не загрузился</h2><p>Проверь соединение и попробуй еще раз.</p><Button variant="surface" onClick={() => setAttempt(value => value + 1)}>Попробовать снова</Button></div></div>
         : missing ? <div className="library-empty"><div className="empty-copy"><h2>Не удалось найти этот материал</h2><p>Проверь ссылку или вернись в библиотеку.</p><Button asChild variant="surface"><PageLink href="" navigate={navigate}>Все коллекции</PageLink></Button></div></div>
         : route.kind === 'collection' ? <CollectionPage key={packKey(selected)} pack={selected} navigate={navigate} notify={notify} searchRef={searchRef} query={assetQueries[packKey(selected)] || ''} setQuery={value => setAssetQueries(current => ({ ...current, [packKey(selected)]: value }))} />
-        : route.kind === 'asset' ? <AssetPage key={packKey(selected) + '/' + selectedAsset.id} pack={selected} asset={selectedAsset} navigate={navigate} notify={notify} />
+        : route.kind === 'asset' ? <AssetPage key={packKey(selected) + '/' + selectedAsset.id} pack={selected} asset={selectedAsset} navigate={navigate} notify={notify} detailsActions={featuredDemo ? materialActions : null} />
         : <>
           {hasPacks && <div className="library-toolbar"><SearchField value={query} onChange={setQuery} inputRef={searchRef} /><div className="toolbar-actions"><FilterMenu category={category} setCategory={setCategory} tag={tag} setTag={setTag} packs={collectionPacks} clear={clearFilters} /><Select.Root value={sort} onValueChange={setSort}><Select.Trigger className="sort-select" aria-label="Сортировка коллекций" variant="ghost" /><Select.Content position="popper"><Select.Item value="title">По названию</Select.Item><Select.Item value="category">По категории</Select.Item><Select.Item value="assets">По числу ассетов</Select.Item></Select.Content></Select.Root><SegmentedControl.Root className="view-switch" size="1" aria-label="Вид каталога" value={view} onValueChange={value => { setView(value); saveSetting('imon-library-view', value); }}><SegmentedControl.Item value="grid" aria-label="Плитка" title="Плитка"><GridIcon /></SegmentedControl.Item><SegmentedControl.Item value="list" aria-label="Список" title="Список"><RowsIcon /></SegmentedControl.Item></SegmentedControl.Root></div></div>}
           {(category !== 'all' || tag) && <div className="active-filters">{category !== 'all' && <Button variant="soft" size="1" color="gray" onClick={() => { setCategory('all'); setTag(''); }}>{categoryName(category)}<Cross2Icon /></Button>}{tag && <Button variant="soft" size="1" color="gray" onClick={() => setTag('')}>{tag}<Cross2Icon /></Button>}<button onClick={clearFilters}>Сбросить</button></div>}

@@ -5,9 +5,7 @@ import assert from 'node:assert/strict';
 export async function assertCatalogControls(page) {
   assert.equal(await page.locator('.version-select, .copy-context, .add-pack, .add-dialog, .howto-steps, .privacy-note, .pack-meta .version, .pack-summary').count(), 0, 'No version picker, pseudo-add flow, chat controls or filler summaries');
   assert.equal(await page.getByRole('combobox', { name: /Версия/ }).count(), 0);
-  assert.equal(await page.getByRole('button', { name: /Контекст|Копировать запрос|Как добавить|^Добавить$/ }).count(), 0);
-  const manual = page.getByRole('button', { name: 'Запустить превью', exact: true });
-  assert.equal(await manual.count(), await page.locator('.asset-page[data-pack^="distortion-waves@"][data-asset="original-demo"]').getByRole('button', { name: 'Запустить превью', exact: true }).count(), 'No generic preview launch buttons');
+  assert.equal(await page.getByRole('button', { name: /Контекст|Копировать запрос|Как добавить|^Добавить$|Запустить превью/ }).count(), 0);
   assert.equal(await page.locator('input[type="file"]').count(), 0, 'No fake upload UI');
   assert.ok(!/SHA-?256/i.test(await page.locator('.code-meta').allTextContents().then(values => values.join(' '))), 'Internal checksums are not UI badges');
 }

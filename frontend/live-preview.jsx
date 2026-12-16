@@ -13,13 +13,11 @@ function PreviewFrame({ src, title, scripts, interactive }) {
 
 // A new iframe owns each source/version. No cross-frame messages, shared DOM or
 // allow-same-origin. Visibility is the lifecycle boundary, not a launch button.
-export const LivePreview = memo(function LivePreview({ src, title, scripts = false, autoplay = false, interactive = true, manual = false, className = '' }) {
+export const LivePreview = memo(function LivePreview({ src, title, scripts = false, autoplay = false, interactive = true, className = '' }) {
   const host = useRef(null);
-  const [started, setStarted] = useState(null);
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden');
-  const manualReady = !!src && scripts && manual && interactive && !autoplay;
-  const allowed = !!src && (!scripts || autoplay === true || (manualReady && started === src));
+  const allowed = !!src && (!scripts || autoplay === true);
 
   useEffect(() => {
     const changed = () => flushSync(() => setVisible(document.visibilityState !== 'hidden'));
@@ -58,7 +56,6 @@ export const LivePreview = memo(function LivePreview({ src, title, scripts = fal
   return <div ref={host} className={'live-preview ' + className} data-mounted={String(mounted)}
     data-preview-policy={!src ? 'missing' : allowed ? 'automatic' : 'restricted'} aria-hidden={!interactive || undefined} inert={!interactive}>
     {mounted ? <PreviewFrame key={src} src={src} title={title} scripts={scripts} interactive={interactive} />
-      : manualReady && !allowed ? <div className="preview-idle" style={{pointerEvents:'auto'}}><button type="button" onClick={()=>setStarted(src)}>Запустить превью</button></div>
       : !allowed ? <div className="preview-restricted"><span>Без превью</span></div>
         : <span className="preview-idle" aria-hidden="true" />}
   </div>;
