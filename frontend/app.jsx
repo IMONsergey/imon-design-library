@@ -86,7 +86,7 @@ function FavoriteButton({ pack, saved, onFavorite, className = 'bookmark' }) {
 const PackCard = memo(function PackCard({ pack, saved, navigate, onFavorite }) {
   return <article className="pack-card" data-pack={packKey(pack)}>
     <PageLink className="pack-link" href={packHref(pack)} navigate={navigate}>
-      <div className="pack-cover"><LivePreview src={pack.previewUrl} title={'Превью ' + pack.title} scripts={pack.scripts} autoplay={pack.autoplay === true} interactive={false} /></div>
+      <div className="pack-cover"><LivePreview src={pack.previewUrl} title={'Превью ' + pack.title} scripts={pack.scripts && pack.id !== 'spheres-and-blobs'} autoplay={pack.autoplay === true} interactive={false} /></div>
       <div className="pack-body"><h2 className="pack-title">{pack.title}</h2><div className="pack-meta"><span>{assetCount(pack.assets.length)}</span><span className="open-hint"><ArrowTopRightIcon /></span></div></div>
     </PageLink>
     <FavoriteButton pack={pack} saved={saved} onFavorite={onFavorite} />
@@ -146,8 +146,11 @@ function PackGuide({ pack }) {
 }
 const AssetCard = memo(function AssetCard({ pack, asset, navigate }) {
   const file = fileFor(pack, asset);
+  const still = pack.id === 'spheres-and-blobs' ? pack.files.find(item => item.path === 'stills/' + asset.id + '.html') : null;
+  const src = still ? pack.previewUrl.replace(/[^/]+$/, still.path) : previewFor(pack, asset);
+  const preview = <LivePreview src={src} title={pack.title + ' / ' + asset.title} scripts={!still && pack.scripts} autoplay={pack.autoplay === true} interactive={!still} />;
   return <article className="asset-card" data-asset={asset.id}>
-    <div className="asset-preview"><LivePreview src={previewFor(pack, asset)} title={pack.title + ' / ' + asset.title} scripts={pack.scripts} autoplay={pack.autoplay === true} /></div>
+    <div className="asset-preview">{still ? <PageLink className="asset-preview-link" href={packHref(pack, asset)} navigate={navigate} aria-label={'Открыть демо: ' + asset.title} tabIndex={-1}>{preview}</PageLink> : preview}</div>
     <div className="asset-card-body"><h2><PageLink className="asset-link" href={packHref(pack, asset)} navigate={navigate}>{asset.title}<ArrowTopRightIcon aria-hidden="true" /></PageLink></h2>
       <div className="asset-card-actions">
         {file && <a className="asset-download" href={file.url} download={file.path.split('/').at(-1)} aria-label={'Скачать ассет: ' + asset.title}><DownloadIcon />Скачать</a>}
@@ -174,7 +177,8 @@ function CollectionPage({ pack, navigate, notify, query, setQuery, searchRef }) 
 }
 function isFeaturedDemo(pack, asset) {
   return (pack?.id === 'distortion-waves' && asset?.id === 'original-demo')
-    || (pack?.id === 'particle-sphere' && asset?.id === 'sphere');
+    || (pack?.id === 'particle-sphere' && asset?.id === 'sphere')
+    || (pack?.id === 'spheres-and-blobs' && Boolean(asset));
 }
 function AssetPage({ pack, asset, navigate, notify, detailsActions }) {
   const file = fileFor(pack, asset), index = pack.assets.findIndex(item => item.id === asset.id);

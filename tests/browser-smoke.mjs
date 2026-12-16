@@ -106,14 +106,15 @@ async function verifyFrame(locator, pack, url = pack.previewUrl) {
   await locator.waitFor({ state: 'visible' });
   assert.equal(await locator.getAttribute('sandbox'), pack.scripts ? 'allow-scripts' : ''); assert.equal(await locator.getAttribute('referrerpolicy'), 'no-referrer'); assert.equal(await locator.getAttribute('src'), url);
   const handle = await locator.elementHandle();
-  try { const frame = await handle.contentFrame(); assert.ok(frame); await poll('Exact versioned preview loads', async () => new URL(frame.url()).pathname === url && !!(await frame.locator('body').textContent())?.trim()); assert.equal(await frame.evaluate(() => { try { return parent.document.body ? 'accessible' : 'unexpected'; } catch { return 'isolated'; } }), 'isolated', 'Preview cannot access catalog DOM'); } finally { await handle.dispose(); }
+  try { const frame = await handle.contentFrame(); assert.ok(frame); await poll('Exact versioned preview loads', async () => new URL(frame.url()).pathname === url && await frame.evaluate(() => !!document.body.textContent.trim() || Boolean(document.querySelector('canvas[width][height], img')))); assert.equal(await frame.evaluate(() => { try { return parent.document.body ? 'accessible' : 'unexpected'; } catch { return 'isolated'; } }), 'isolated', 'Preview cannot access catalog DOM'); } finally { await handle.dispose(); }
 }
 async function verifyAssetPreview(scope, pack, asset) {
   await scope.scrollIntoViewIfNeeded(); await settle();
   const previewUrl = asset.previewUrl || (pack.assets.length === 1 ? pack.previewUrl : null);
   if (previewUrl && mayPreview(pack)) await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
   else if (previewUrl && ((pack.id === 'distortion-waves' && asset.id === 'original-demo') ||
-    (pack.id === 'particle-sphere' && asset.id === 'sphere'))) {
+    (pack.id === 'particle-sphere' && asset.id === 'sphere') ||
+    (pack.id === 'spheres-and-blobs' && await scope.evaluate(node => node.classList.contains('asset-detail-preview'))))) {
     await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
     const visual = await scope.boundingBox();
     const detail = await assetPage().boundingBox();
@@ -121,6 +122,7 @@ async function verifyAssetPreview(scope, pack, asset) {
     assert.ok(detail.width - visual.width < 2, 'The scene spans the asset page');
     assert.ok(reference.y >= visual.y + visual.height, 'Source and instructions are below the scene');
   }
+  else if (pack.id === 'spheres-and-blobs') await verifyFrame(scope.locator('iframe'), { ...pack, scripts: false }, pack.previewUrl.replace(/[^/]+$/, 'stills/' + asset.id + '.html'));
   else assert.equal(await scope.locator('iframe').count(), 0, 'No individual preview or no autoplay approval means no iframe');
 }
 async function readyFile(scope, file) {
@@ -181,7 +183,7 @@ try {
     const fresh = await context.request.get('/'), freshNonce = (await fresh.text()).match(/<meta\s+name="csp-nonce"\s+content="([^"]+)"/i)?.[1]; assert.ok(freshNonce && freshNonce !== nonce);
     await settle(); assert.ok(await page.evaluate(() => [...document.fonts].some(face => face.family.replace(/["']/g, '') === 'Inter Variable' && face.status === 'loaded')));
     for (const pack of latest) {
-      await card(pack).scrollIntoViewIfNeeded(); if (mayPreview(pack)) await verifyFrame(card(pack).locator('.live-preview iframe'), pack); else assert.equal(await card(pack).locator('iframe').count(), 0, 'Legacy scripts cannot autoplay');
+      await card(pack).scrollIntoViewIfNeeded(); if (mayPreview(pack) || pack.id === 'spheres-and-blobs') await verifyFrame(card(pack).locator('.live-preview iframe'), pack.id === 'spheres-and-blobs' ? { ...pack, scripts: false } : pack); else assert.equal(await card(pack).locator('iframe').count(), 0, 'Legacy scripts cannot autoplay');
       const response = await context.request.get(pack.previewUrl); assert.equal(response.status(), 200); const csp = response.headers()['content-security-policy'] || ''; assert.match(csp, /sandbox/); assert.ok(!csp.includes('allow-same-origin')); for (const directive of ["connect-src 'none'", "frame-src 'none'", "form-action 'none'"]) assert.ok(csp.includes(directive));
     }
     await page.evaluate(() => scrollTo(0, 0)); await noOverflow(phase); checks.push(phase);
@@ -221,7 +223,7 @@ try {
     phase = 'individual-asset-source-download-and-history';
     await openAsset(primary, primaryAsset); await verifyAssetPreview(assetPage().locator('.asset-detail-preview'), primary, primaryAsset);
     const assetFile = primary.files.find(item => item.path === primaryAsset.path); assert.ok(assetFile);
-    const oneFile = await downloadFrom(page.locator('.workspace-heading').getByRole('link', { name: 'Скачать ассет', exact: true })); assert.equal(oneFile.filename, primaryAsset.path.split('/').at(-1)); assert.equal(digest(oneFile.body), assetFile.sha256);
+    const oneFile = await downloadFrom(page.locator('.workspace-heading, .asset-details-actions').getByRole('link', { name: 'Скачать ассет', exact: true })); assert.equal(oneFile.filename, primaryAsset.path.split('/').at(-1)); assert.equal(digest(oneFile.body), assetFile.sha256);
     await assetPage().getByRole('tab', { name: 'Исходник', exact: true }).click(); assert.equal(await assetPage().locator('.files-panel.single-file').count(), 1, 'Asset source only contains its own file'); assert.equal(await assetPage().locator('.file-nav').count(), 0, 'No redundant one-file navigation'); if (textFileEligible(assetFile)) { await readyFile(assetPage(), assetFile); await verifySource(assetPage(), assetFile); } await activeTabLinked(assetPage().getByRole('tablist', { name: 'Данные ассета' }));
     await assetPage().getByRole('tab', { name: 'Инструкция', exact: true }).click(); assert.equal(await assetPage().locator('.usage-text').textContent(), primaryAsset.usage); assert.ok((await assetPage().locator('.provenance-facts').textContent()).includes(primary.license.id), 'Actual usage and license stay available');
     await page.goBack(); await waitHash({ pack: primary.id }); await collectionPage().waitFor(); await titleFocus(); await page.goForward(); await waitHash({ pack: primary.id, asset: primaryAsset.id }); await assetPage().waitFor(); await titleFocus();
@@ -235,7 +237,7 @@ try {
     phase = 'reviewed-autoplay-policy';
     for (const pack of latest.filter(item => item.scripts)) {
       await page.evaluate(hash => { location.hash = hash; }, `pack=${pack.id}`); await waitHash({ pack: pack.id }); await collectionPage().waitFor(); await assertCatalogControls(page);
-      if (!mayPreview(pack)) { await settle(); assert.equal(await collectionPage().locator('iframe').count(), 0, 'Legacy unapproved scripts remain stopped'); }
+      if (!mayPreview(pack)) { await settle(); assert.equal(await collectionPage().locator('iframe[sandbox="allow-scripts"]').count(), 0, 'Legacy unapproved scripts remain stopped'); }
       const asset = pack.assets.find(item => item.previewUrl) || pack.assets[0]; await openAsset(pack, asset); await verifyAssetPreview(assetPage().locator('.asset-detail-preview'), pack, asset); await home(latest);
     }
     if (!latest.some(pack => pack.scripts)) skipped.push('No current script pack; fixture/edge tests exercise reviewed autoplay and denied imports.'); checks.push(phase);

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "spheres-and-blobs",
+  "version": "1.0.0",
+  "title": "Сферы и блобы",
+  "summary": "Три React-эффекта: цветовая спираль на сетке, раздвоение светящейся сферы и дымный блоб с ASCII-проявлением.",
+  "category": "motion",
+  "folder": { "id": "react-effects", "title": "React-эффекты" },
+  "status": "published",
+  "visibility": "public",
+  "tags": ["react", "сферы", "блобы", "canvas", "ascii"],
+  "license": { "id": "LicenseRef-IMON-Proprietary", "file": "LICENSE.txt", "redistribution": true },
+  "source": { "type": "original", "author": "I’MON" },
+  "review": { "by": "I’MON: сверка с видеореференсами и тест изоляции", "date": "2026-12-16" },
+  "preview": "cover.html",
+  "scripts": true,
+  "files": ["cover.html", "a.html", "b.html", "c.html", "NeonMatrix.js", "FilamentSplit.js", "AsciiCloud.js", "stills/matrix-sphere.html", "stills/filament-sphere.html", "stills/ascii-blob.html", "README.md", "LICENSE.txt"],
+  "assets": [
+    {
+      "id": "matrix-sphere",
+      "title": "Неоновая сфера",
+      "type": "component",
+      "path": "NeonMatrix.js",
+      "preview": "a.html",
+      "description": "Сине-бирюзовый вихрь течет по неподвижной сетке световых точек.",
+      "usage": "Импортируй NeonMatrix из файла NeonMatrix.js и помести компонент в контейнер заданного размера. Самостоятельное демо: a.html. Видеореференс и происхождение указаны в README.md."
+    },
+    {
+      "id": "filament-sphere",
+      "title": "Сфера из волокон",
+      "type": "component",
+      "path": "FilamentSplit.js",
+      "preview": "b.html",
+      "description": "Светящиеся волокна заполняют тонкий обод, делят сферу надвое и собираются обратно.",
+      "usage": "Импортируй FilamentSplit из файла FilamentSplit.js и помести компонент в контейнер заданного размера. Самостоятельное демо: b.html. Видеореференс и происхождение указаны в README.md."
+    },
+    {
+      "id": "ascii-blob",
+      "title": "Дымный ASCII-блоб",
+      "type": "component",
+      "path": "AsciiCloud.js",
+      "preview": "c.html",
+      "description": "Монохромный дымный блоб проявляется, а движущаяся граница заменяет изображение символами.",
+      "usage": "Импортируй AsciiCloud из файла AsciiCloud.js и помести компонент в контейнер заданного размера. Самостоятельное демо: c.html. Видеореференс и происхождение указаны в README.md."
+    }
+  ]
+}
