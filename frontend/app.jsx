@@ -86,10 +86,9 @@ function FavoriteButton({ pack, saved, onFavorite, className = 'bookmark' }) {
 // These reviewed releases have script-free cover and card HTML. Only the
 // selected effect mounts a renderer, in a separate sandbox, while visible.
 function usesStillCards(pack) {
-  return pack?.id === 'spheres-and-blobs' || (
-    pack?.version === '1.0.0' && pack.autoplay === true && pack.review &&
-    (pack.id === 'particle-studies' || pack.id === 'kinetic-galleries')
-  );
+  const approved = pack?.id === 'particle-studies' && pack.version === '1.0.0' ||
+    pack?.id === 'kinetic-galleries' && (pack.version === '1.0.0' || pack.version === '1.1.0');
+  return pack?.id === 'spheres-and-blobs' || (approved && pack.autoplay === true && Boolean(pack.review));
 }
 const PackCard = memo(function PackCard({ pack, saved, navigate, onFavorite }) {
   return <article className="pack-card" data-pack={packKey(pack)}>

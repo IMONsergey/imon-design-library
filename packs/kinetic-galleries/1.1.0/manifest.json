@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "kinetic-galleries",
+  "version": "1.1.0",
+  "title": "Кинетические галереи",
+  "summary": "Три композиции с разным движением карточек: орбита, лента и стопка.",
+  "category": "motion",
+  "folder": {
+    "id": "react-effects",
+    "title": "React-эффекты"
+  },
+  "status": "published",
+  "visibility": "public",
+  "tags": [
+    "react",
+    "canvas",
+    "галерея",
+    "карточки",
+    "карусель",
+    "108 Supply"
+  ],
+  "license": {
+    "id": "LicenseRef-IMON-Proprietary",
+    "file": "LICENSE.txt",
+    "redistribution": true
+  },
+  "source": {
+    "type": "original",
+    "author": "I’MON"
+  },
+  "review": {
+    "by": "I’MON: движение за полный цикл, плавность стыков и проверка Chrome/WebKit",
+    "date": "2026-12-16"
+  },
+  "preview": "cover.html",
+  "scripts": true,
+  "autoplay": true,
+  "files": [
+    "cover.html",
+    "OrbitSheet.js",
+    "orbit-sheet.html",
+    "stills/orbit-sheet.html",
+    "FocusReel.js",
+    "focus-reel.html",
+    "stills/focus-reel.html",
+    "LastAgain.js",
+    "last-again.html",
+    "stills/last-again.html",
+    "README.md",
+    "LICENSE.txt"
+  ],
+  "assets": [
+    {
+      "id": "orbit-sheet",
+      "title": "Orbit Sheet",
+      "type": "component",
+      "path": "OrbitSheet.js",
+      "preview": "orbit-sheet.html",
+      "description": "Пять карточек движутся по орбите и по очереди выходят на передний план.",
+      "usage": "Пять карточек движутся по орбите и по очереди выходят на передний план.\n\nimport OrbitSheet from './OrbitSheet.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '4 / 3'}}>\n      <OrbitSheet style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0}. Время указывается в секундах. Множитель скорости задает speed={1}. Чтобы заменить содержимое карточек, передай функцию drawSlide(ctx, index, width, height). Размер слайда 960 × 720, нумерация с нуля.\n\nДемо: orbit-sheet.html\nРеференс: Orbit Sheet\nhttps://www.pinterest.com/pin/954059502351399500/\nДвижение сверено с открытым демо 108 Supply. Карточки нарисованы заново на Canvas.\nhttps://108.supply/motion/orbit-sheet\n\nЦикл 11 с. Карточки плавно набирают и сбрасывают скорость. Порядок слоев меняется только там, где карточки не перекрываются."
+    },
+    {
+      "id": "focus-reel",
+      "title": "Focus Reel",
+      "type": "component",
+      "path": "FocusReel.js",
+      "preview": "focus-reel.html",
+      "description": "Шесть карточек проходят по вертикали вдоль правого края и укрупняются в центре.",
+      "usage": "Шесть карточек проходят по вертикали вдоль правого края и укрупняются в центре.\n\nimport FocusReel from './FocusReel.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '4 / 3'}}>\n      <FocusReel style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0}. Время указывается в секундах. Множитель скорости задает speed={1}. Чтобы заменить содержимое карточек, передай функцию drawSlide(ctx, index, width, height). Размер слайда 960 × 720, нумерация с нуля.\n\nДемо: focus-reel.html\nРеференс: Focus Reel\nhttps://www.pinterest.com/pin/1128925831623506786/\nДвижение сверено с открытым демо 108 Supply. Карточки нарисованы заново на Canvas.\nhttps://108.supply/motion/focus-reel\n\nЦикл 9.2 с. Все карточки движутся по общей вертикальной траектории. Масштаб и резкость меняются постепенно, без скачка на стыке."
+    },
+    {
+      "id": "last-again",
+      "title": "Last Again",
+      "type": "component",
+      "path": "LastAgain.js",
+      "preview": "last-again.html",
+      "description": "Карточка уходит влево и возвращается справа в глубину стопки, уступая место следующей.",
+      "usage": "Карточка уходит влево и возвращается справа в глубину стопки, уступая место следующей.\n\nimport LastAgain from './LastAgain.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '4 / 3'}}>\n      <LastAgain style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0}. Время указывается в секундах. Множитель скорости задает speed={1}. Чтобы заменить содержимое карточек, передай функцию drawSlide(ctx, index, width, height). Размер слайда 960 × 720, нумерация с нуля.\n\nДемо: last-again.html\nРеференс: Last Again\nhttps://www.pinterest.com/pin/754564112615748572/\n108 Supply. Для движения стопки использован близкий пример The Last of Stack.\nhttps://108.supply/motion/the-last-of-stack\n\nЦикл 16.5 с. Передняя карточка плавно уходит и возвращается за стопку уже после того, как исчезла из кадра."
+    }
+  ]
+}

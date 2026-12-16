@@ -46,7 +46,7 @@ export async function verifyLatestRouting({ page, base, catalog, latest, checks,
     assert.equal(await scope.getAttribute('data-pack'), key, 'Resolved content is always latest');
     if (asset) assert.equal(await scope.getAttribute('data-asset'), asset.id);
     assert.equal(await page.locator('.page-title').textContent(), asset?.title || pack.title);
-    const download = page.locator('.workspace-heading').getByRole('link', { name: asset ? 'Скачать ассет' : 'Скачать коллекцию', exact: true });
+    const download = page.locator(asset ? '.workspace-heading, .asset-details-actions' : '.workspace-heading').getByRole('link', { name: asset ? 'Скачать ассет' : 'Скачать коллекцию', exact: true });
     assert.equal(await download.getAttribute('href'), asset ? pack.files.find(file => file.path === asset.path).url : pack.downloadUrl, 'Download belongs to the displayed latest asset/collection');
     for (const src of await scope.locator('iframe').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')))) assert.ok(src.startsWith(`/previews/${pack.id}/${pack.version}/`), 'No transient historical preview');
     await assertCatalogControls(page);
