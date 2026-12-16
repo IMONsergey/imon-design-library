@@ -176,7 +176,7 @@ function AssetPage({ pack, asset, navigate, notify }) {
   const file = fileFor(pack, asset), index = pack.assets.findIndex(item => item.id === asset.id);
   return <section className="asset-page" data-pack={packKey(pack)} data-asset={asset.id}>
     <div className="asset-detail-grid">
-      <div className="asset-visual-column"><div className="asset-detail-preview"><LivePreview src={previewFor(pack, asset)} title={pack.title + ' / ' + asset.title} scripts={pack.scripts} autoplay={pack.autoplay === true} manual /></div>
+      <div className="asset-visual-column"><div className="asset-detail-preview"><LivePreview src={previewFor(pack, asset)} title={pack.title + ' / ' + asset.title} scripts={pack.scripts} autoplay={pack.autoplay === true} manual={pack.id === 'distortion-waves' && asset.id === 'original-demo'} /></div>
         <nav className="asset-pagination" aria-label="Другие ассеты">{index > 0 ? <PageLink href={packHref(pack, pack.assets[index - 1])} navigate={navigate}><ArrowLeftIcon aria-hidden="true" />{pack.assets[index - 1].title}</PageLink> : <span />}
           <span>{index + 1} / {pack.assets.length}</span>{index < pack.assets.length - 1 ? <PageLink href={packHref(pack, pack.assets[index + 1])} navigate={navigate}>{pack.assets[index + 1].title}<ArrowRightIcon aria-hidden="true" /></PageLink> : <span />}
         </nav>

@@ -112,6 +112,11 @@ async function verifyAssetPreview(scope, pack, asset) {
   await scope.scrollIntoViewIfNeeded(); await settle();
   const previewUrl = asset.previewUrl || (pack.assets.length === 1 ? pack.previewUrl : null);
   if (previewUrl && mayPreview(pack)) await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
+  else if (previewUrl && pack.id === 'distortion-waves' && asset.id === 'original-demo') {
+    assert.equal(await scope.locator('iframe').count(), 0, 'Distortion Waves does not autoplay');
+    await scope.getByRole('button', { name: 'Запустить превью', exact: true }).click();
+    await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
+  }
   else assert.equal(await scope.locator('iframe').count(), 0, 'No individual preview or no autoplay approval means no iframe');
 }
 async function readyFile(scope, file) {
