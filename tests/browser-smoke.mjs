@@ -113,9 +113,12 @@ async function verifyAssetPreview(scope, pack, asset) {
   const previewUrl = asset.previewUrl || (pack.assets.length === 1 ? pack.previewUrl : null);
   if (previewUrl && mayPreview(pack)) await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
   else if (previewUrl && pack.id === 'distortion-waves' && asset.id === 'original-demo') {
-    assert.equal(await scope.locator('iframe').count(), 0, 'Distortion Waves does not autoplay');
-    await scope.getByRole('button', { name: 'Запустить превью', exact: true }).click();
     await verifyFrame(scope.locator('.live-preview iframe'), pack, previewUrl);
+    const visual = await scope.boundingBox();
+    const detail = await assetPage().boundingBox();
+    const reference = await assetPage().locator('.asset-reference').boundingBox();
+    assert.ok(detail.width - visual.width < 2, 'The scene spans the asset page');
+    assert.ok(reference.y >= visual.y + visual.height, 'Source and instructions are below the scene');
   }
   else assert.equal(await scope.locator('iframe').count(), 0, 'No individual preview or no autoplay approval means no iframe');
 }
