@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "distortion-waves",
+  "version": "1.0.0",
+  "title": "Distortion Waves",
+  "summary": "Четыре интерактивные сцены из авторской React-демонстрации Якуба Анталика.",
+  "category": "motion",
+  "folder": { "id": "react-effects", "title": "React-эффекты" },
+  "status": "published",
+  "visibility": "public",
+  "tags": ["react", "webgl", "волна", "переходы"],
+  "license": { "id": "MIT", "file": "LICENSE.txt", "redistribution": true },
+  "source": { "type": "third-party", "author": "Jakub Antalik", "url": "https://libraries.dev/waves" },
+  "review": { "by": "I’MON: проверка изоляции и соответствия авторской сцене", "date": "2026-12-16" },
+  "preview": "demo.html",
+  "scripts": true,
+  "files": ["demo.html", "README.md", "LICENSE.txt"],
+  "assets": [{
+    "id": "original-demo",
+    "title": "Авторская демосцена",
+    "type": "component",
+    "path": "demo.html",
+    "preview": "demo.html",
+    "description": "Четыре карточки с оригинальными React-компонентами и переходами Distortion Waves.",
+    "usage": "Открой demo.html или запусти превью. Нажми Confirm, Buy $20 tokens, на уведомление USDC или Rewrite. Все данные демонстрационные."
+  }]
+}
