@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "particle-sphere",
+  "version": "1.0.0",
+  "title": "Particle Sphere",
+  "summary": "Монохромная сфера из движущихся частиц с яркими полюсами и темной серединой.",
+  "category": "motion",
+  "folder": { "id": "react-effects", "title": "React-эффекты" },
+  "status": "published",
+  "visibility": "public",
+  "tags": ["react", "частицы", "сфера", "canvas"],
+  "license": { "id": "LicenseRef-IMON-Proprietary", "file": "LICENSE.txt", "redistribution": true },
+  "source": { "type": "third-party", "author": "Автор не указан; загрузивший в Pinterest: Ridha Riahi", "url": "https://ru.pinterest.com/pin/826621706658363669/" },
+  "review": { "by": "I’MON: самостоятельная реализация, проверка кадров и изоляции", "date": "2026-12-16" },
+  "preview": "demo.html",
+  "scripts": true,
+  "files": ["demo.html", "ParticleSphere.js", "README.md", "LICENSE.txt"],
+  "assets": [{
+    "id": "sphere",
+    "title": "Сфера из частиц",
+    "type": "component",
+    "path": "ParticleSphere.js",
+    "preview": "demo.html",
+    "description": "Светящиеся частицы огибают сферу; ее силуэт остается на месте. Рисуется в браузере без видео или GIF.",
+    "usage": "React-компонент: скачай ParticleSphere.js и импортируй в проект. Для готового автономного превью скачай demo.html из файлов коллекции. При настройке уменьшенного движения остается статичный кадр."
+  }]
+}
