@@ -83,10 +83,18 @@ function SearchField({ value, onChange, inputRef, collection = false }) {
 function FavoriteButton({ pack, saved, onFavorite, className = 'bookmark' }) {
   return <Tooltip content={saved ? 'Убрать из избранного' : 'Сохранить коллекцию'}><IconButton className={className + (saved ? ' is-saved' : '')} variant="ghost" color="gray" size="2" aria-label={(saved ? 'Убрать из избранного: ' : 'В избранное: ') + pack.title} aria-pressed={saved} onClick={() => onFavorite(pack.id)}>{saved ? <BookmarkFilledIcon /> : <BookmarkIcon />}</IconButton></Tooltip>;
 }
+// These reviewed releases have script-free cover and card HTML. Only the
+// selected effect mounts a renderer, in a separate sandbox, while visible.
+function usesStillCards(pack) {
+  return pack?.id === 'spheres-and-blobs' || (
+    pack?.version === '1.0.0' && pack.autoplay === true && pack.review &&
+    (pack.id === 'particle-studies' || pack.id === 'kinetic-galleries')
+  );
+}
 const PackCard = memo(function PackCard({ pack, saved, navigate, onFavorite }) {
   return <article className="pack-card" data-pack={packKey(pack)}>
     <PageLink className="pack-link" href={packHref(pack)} navigate={navigate}>
-      <div className="pack-cover"><LivePreview src={pack.previewUrl} title={'Превью ' + pack.title} scripts={pack.scripts && pack.id !== 'spheres-and-blobs'} autoplay={pack.autoplay === true} interactive={false} /></div>
+      <div className="pack-cover"><LivePreview src={pack.previewUrl} title={'Превью ' + pack.title} scripts={pack.scripts && !usesStillCards(pack)} autoplay={pack.autoplay === true} interactive={false} /></div>
       <div className="pack-body"><h2 className="pack-title">{pack.title}</h2><div className="pack-meta"><span>{assetCount(pack.assets.length)}</span><span className="open-hint"><ArrowTopRightIcon /></span></div></div>
     </PageLink>
     <FavoriteButton pack={pack} saved={saved} onFavorite={onFavorite} />
@@ -146,7 +154,7 @@ function PackGuide({ pack }) {
 }
 const AssetCard = memo(function AssetCard({ pack, asset, navigate }) {
   const file = fileFor(pack, asset);
-  const still = pack.id === 'spheres-and-blobs' ? pack.files.find(item => item.path === 'stills/' + asset.id + '.html') : null;
+  const still = usesStillCards(pack) ? pack.files.find(item => item.path === 'stills/' + asset.id + '.html') : null;
   const src = still ? pack.previewUrl.replace(/[^/]+$/, still.path) : previewFor(pack, asset);
   const preview = <LivePreview src={src} title={pack.title + ' / ' + asset.title} scripts={!still && pack.scripts} autoplay={pack.autoplay === true} interactive={!still} />;
   return <article className="asset-card" data-asset={asset.id}>
@@ -178,7 +186,7 @@ function CollectionPage({ pack, navigate, notify, query, setQuery, searchRef }) 
 function isFeaturedDemo(pack, asset) {
   return (pack?.id === 'distortion-waves' && asset?.id === 'original-demo')
     || (pack?.id === 'particle-sphere' && asset?.id === 'sphere')
-    || (pack?.id === 'spheres-and-blobs' && Boolean(asset));
+    || (usesStillCards(pack) && Boolean(asset));
 }
 function AssetPage({ pack, asset, navigate, notify, detailsActions }) {
   const file = fileFor(pack, asset), index = pack.assets.findIndex(item => item.id === asset.id);

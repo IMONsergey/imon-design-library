@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "particle-studies",
+  "version": "1.0.0",
+  "title": "Пластика частиц",
+  "summary": "Световое эхо, точечная петля, шелковая сфера и четыре состояния одного облака частиц.",
+  "category": "motion",
+  "folder": {
+    "id": "react-effects",
+    "title": "React-эффекты"
+  },
+  "status": "published",
+  "visibility": "public",
+  "tags": [
+    "react",
+    "canvas",
+    "частицы",
+    "морфинг",
+    "лоадер",
+    "сфера"
+  ],
+  "license": {
+    "id": "LicenseRef-IMON-Proprietary",
+    "file": "LICENSE.txt",
+    "redistribution": true
+  },
+  "source": {
+    "type": "original",
+    "author": "I’MON"
+  },
+  "review": {
+    "by": "I’MON: сверка кадров, исходников и изоляции демо",
+    "date": "2026-12-16"
+  },
+  "preview": "cover.html",
+  "scripts": true,
+  "autoplay": true,
+  "files": [
+    "cover.html",
+    "SignalEcho.js",
+    "signal-echo.html",
+    "stills/signal-echo.html",
+    "OrbitLoader.js",
+    "orbit-loader.html",
+    "stills/orbit-loader.html",
+    "SilkOrbit.js",
+    "silk-orbit.html",
+    "stills/silk-orbit.html",
+    "ParticleMorph.js",
+    "particle-morph.html",
+    "stills/particle-morph.html",
+    "README.md",
+    "LICENSE.txt"
+  ],
+  "assets": [
+    {
+      "id": "signal-echo",
+      "title": "Световое эхо",
+      "type": "component",
+      "path": "SignalEcho.js",
+      "preview": "signal-echo.html",
+      "description": "Искаженная сетка частиц вращается в синеватой темноте, оставляя вертикальные отголоски света.",
+      "usage": "Искаженная сетка частиц вращается в синеватой темноте, оставляя вертикальные отголоски света.\n\nimport SignalEcho from './SignalEcho.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '1 / 1'}}>\n      <SignalEcho style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0.62}. Время указывается в секундах.\n\nДемо: signal-echo.html\nРеференс: Digital particle effect design\nhttps://www.pinterest.com/pin/379850549845157766/\nПубликация Georgi Georgiev. Референс на Are.na №20311231. Автор исходной работы не подтвержден.\nhttps://www.are.na/block/20311231"
+    },
+    {
+      "id": "orbit-loader",
+      "title": "Петля загрузки",
+      "type": "component",
+      "path": "OrbitLoader.js",
+      "preview": "orbit-loader.html",
+      "description": "Кольцо белых точек меняет глубину, складывается в знак бесконечности и разворачивается обратно.",
+      "usage": "Кольцо белых точек меняет глубину, складывается в знак бесконечности и разворачивается обратно.\n\nimport OrbitLoader from './OrbitLoader.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '1 / 1'}}>\n      <OrbitLoader style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0.176}. Время указывается в секундах.\n\nДемо: orbit-loader.html\nРеференс: Infinite Loop Loading Animation\nhttps://www.pinterest.com/pin/1064749536880956766/\nПубликация Llllline. Одна анимация из подборки лоадеров, без файлов шаблона.\nhttps://llllline.com/de/infinite-loop-loading-animation-after-effect-project"
+    },
+    {
+      "id": "silk-orbit",
+      "title": "Шелковая сфера",
+      "type": "component",
+      "path": "SilkOrbit.js",
+      "preview": "silk-orbit.html",
+      "description": "На черном фоне два полупрозрачных гребня непрерывно перетекают друг в друга.",
+      "usage": "На черном фоне два полупрозрачных гребня непрерывно перетекают друг в друга.\n\nimport SilkOrbit from './SilkOrbit.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '1 / 1'}}>\n      <SilkOrbit style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={0.13}. Время указывается в секундах.\n\nДемо: silk-orbit.html\nРеференс: Edeux\nhttps://www.pinterest.com/pin/354728908121525089/\nПубликация Kylan Luginbuhl. Автор исходной анимации не подтвержден."
+    },
+    {
+      "id": "particle-morph",
+      "title": "Метаморфозы точек",
+      "type": "component",
+      "path": "ParticleMorph.js",
+      "preview": "particle-morph.html",
+      "description": "Живая интерпретация статичного референса: рельеф, профиль, сфера и волна переходят друг в друга.",
+      "usage": "Живая интерпретация статичного референса: рельеф, профиль, сфера и волна переходят друг в друга.\n\nimport ParticleMorph from './ParticleMorph.js';\n\nexport default function Example() {\n  return (\n    <div style={{width: '100%', aspectRatio: '1 / 1'}}>\n      <ParticleMorph style={{height: '100%'}} />\n    </div>\n  );\n}\n\nДля фиксированного кадра передай still={3.75}. Время указывается в секундах. Фазы: рельеф 0.25, профиль 3.75, сфера 7.25, волна 10.75. Скорость задает speed={1}.\n\nДемо: particle-morph.html\nРеференс: Particle Morph\nhttps://www.pinterest.com/pin/600104719136197453/\nСтатичная подборка с пометкой hc_dsn. Движение и переходы придуманы для этой реализации."
+    }
+  ]
+}
